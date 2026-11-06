@@ -1,0 +1,84 @@
+# 腕上截图 (WearScreenshot)
+
+One-tap screenshot utility for the Chinese **OPPO Watch X** (ColorOS Watch, Android 11, non-Wear-OS).
+
+给国行 OPPO Watch X 用的一键截图小工具：把 app 绑定到表冠快捷启动，按表冠即可全屏截图并保存到手表相册，同时显示一个短暂的提示。
+
+## 功能
+
+- 启动即截图，截的是按下表冠前屏幕上的画面
+- 保存为 `Pictures/Screenshots/Screenshot_yyyyMMdd_HHmmss.png`
+- 无障碍悬浮提示「已保存截图」（ColorOS 会拦截后台 Toast，因此使用悬浮层）
+- 无需 root、无需每次授权、无界面闪烁
+
+## 原理
+
+- 一个透明的启动 Activity，不绘制任何内容，也不显示启动预览窗口，保证上一屏仍然可见
+- 已启用的 `AccessibilityService` 调用 Android 11（API 30）的 `takeScreenshot()`，把 `HardwareBuffer` 转成 `Bitmap`
+- 通过 `MediaStore` 写入公共图片目录，无需存储权限
+- 用 `TYPE_ACCESSIBILITY_OVERLAY` 显示提示，避免后台 Toast 被系统拦截
+
+## 环境
+
+- Android 11 / API 30 及以上
+- 已在国行 OPPO Watch X（OPWW234，ColorOS Watch 6.0，466×466 圆屏）实测
+- 非 Wear OS 版本；海外版 Wear OS 4 不适用
+
+## 构建
+
+需要 JDK 17+ 和 Android SDK（compileSdk 34）。`local.properties` 里的 SDK 路径由 Android Studio 或你手动配置。
+
+```bash
+./gradlew assembleDebug
+```
+
+APK 输出在 `app/build/outputs/apk/debug/app-debug.apk`。
+
+## 安装与启用
+
+1. 手表开启开发者选项和 USB 调试，连接电脑（OPPO Watch X 可通过充电底座 + USB）。
+2. 安装：
+
+   ```bash
+   adb install -r app-debug.apk
+   ```
+
+3. 启用无障碍服务（一次性，重启后保留）：
+
+   ```bash
+   adb shell settings put secure enabled_accessibility_services com.wanqiu.watchshot/com.wanqiu.watchshot.ShotAccessibilityService
+   ```
+
+   ```bash
+   adb shell settings put secure accessibility_enabled 1
+   ```
+
+   执行前可先查看原值，避免覆盖其他无障碍服务：
+
+   ```bash
+   adb shell settings get secure enabled_accessibility_services
+   ```
+
+4. 在手表「设置 → 按键/快捷操作」里把「腕上截图」绑定到表冠快捷启动。
+
+## 使用
+
+从任意界面按表冠，看到「已保存截图」即可。取图：
+
+```bash
+adb pull /sdcard/Pictures/Screenshots
+```
+
+## 调整
+
+- 截图时机由 `ShotAccessibilityService.CAPTURE_DELAY_MS` 控制（默认 200ms）。如果截到启动动画，调大；如果截到的不是原画面，调小。
+- 安全窗口（FLAG_SECURE）无法截图，这是系统限制。
+- 快速连按有 800ms 防抖，系统截图接口本身也有约 333ms 的限频。
+
+## 免责声明
+
+非 OPPO 官方项目。侧载第三方应用有风险，请自行评估；本项目仅用于个人手表截图。
+
+## License
+
+MIT

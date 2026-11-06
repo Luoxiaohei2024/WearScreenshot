@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">腕上截图</string>
+    <string name="service_label">腕上截图</string>
+    <string name="accessibility_desc">截取当前屏幕并保存到相册</string>
+    <string name="toast_saved">已保存截图</string>
+    <string name="toast_not_enabled">请先启用无障碍服务</string>
+    <string name="toast_failed">截图失败</string>
+</resources>
