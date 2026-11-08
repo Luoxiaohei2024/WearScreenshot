@@ -14,6 +14,7 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Display;
 import android.view.Gravity;
@@ -32,6 +33,7 @@ import java.util.concurrent.Executors;
 
 public class ShotAccessibilityService extends AccessibilityService {
 
+    private static final String TAG = "WatchShot";
     private static final long CAPTURE_DELAY_MS = 200L;
     private static final long DEBOUNCE_MS = 800L;
 
@@ -101,7 +103,12 @@ public class ShotAccessibilityService extends AccessibilityService {
 
                 @Override
                 public void onFailure(int errorCode) {
-                    showToast(R.string.toast_failed);
+                    Log.w(TAG, "takeScreenshot failed: " + errorCode);
+                    if (errorCode == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW) {
+                        showToast(R.string.toast_protected);
+                    } else {
+                        showToast(R.string.toast_failed);
+                    }
                 }
             });
         } catch (Exception e) {
@@ -123,6 +130,11 @@ public class ShotAccessibilityService extends AccessibilityService {
                 showToast(R.string.toast_failed);
                 return;
             }
+            if (isAllBlack(bitmap)) {
+                Log.w(TAG, "all-black screenshot, treated as protected content");
+                showToast(R.string.toast_protected);
+                return;
+            }
             saveToMediaStore(bitmap);
             showToast(R.string.toast_saved);
         } catch (Exception e) {
@@ -133,6 +145,20 @@ public class ShotAccessibilityService extends AccessibilityService {
             }
             buffer.close();
         }
+    }
+
+    private static boolean isAllBlack(Bitmap bitmap) {
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        int step = Math.max(1, Math.min(width, height) / 64);
+        for (int y = 0; y < height; y += step) {
+            for (int x = 0; x < width; x += step) {
+                if ((bitmap.getPixel(x, y) & 0x00FFFFFF) != 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private void saveToMediaStore(Bitmap bitmap) throws Exception {
@@ -161,7 +187,10 @@ public class ShotAccessibilityService extends AccessibilityService {
     }
 
     private void showToast(int resId) {
-        mainHandler.post(() -> showOverlayToast(getString(resId)));
+        mainHandler.post(() -> {
+            Log.d(TAG, "toast: " + getString(resId));
+            showOverlayToast(getString(resId));
+        });
     }
 
     private void showOverlayToast(String text) {

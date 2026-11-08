@@ -72,7 +72,8 @@ adb pull /sdcard/Pictures/Screenshots
 ## 调整
 
 - 截图时机由 `ShotAccessibilityService.CAPTURE_DELAY_MS` 控制（默认 200ms）。如果截到启动动画，调大；如果截到的不是原画面，调小。
-- 安全窗口（FLAG_SECURE）无法截图，这是系统限制。
+- 受保护窗口（FLAG_SECURE，例如支付或锁屏界面）不会保存黑图，会提示「受保护内容无法截图」。
+- 调试包内含 `SecureTestActivity`（红色 FLAG_SECURE 页面），可用 `adb shell am start -n com.wanqiu.watchshot/.SecureTestActivity` 验证受保护内容提示。
 - 快速连按有 800ms 防抖，系统截图接口本身也有约 333ms 的限频。
 
 ## 免责声明
