@@ -7,4 +7,10 @@
     <string name="toast_protected">受保护内容无法截图</string>
     <string name="toast_not_enabled">请先启用无障碍服务</string>
     <string name="toast_failed">截图失败</string>
+    <string name="gallery_name">截图管理</string>
+    <string name="gallery_empty">暂无截图</string>
+    <string name="gallery_deleted">已删除</string>
+    <string name="gallery_delete_failed">删除失败</string>
+    <string name="gallery_preview">截图预览</string>
+    <string name="gallery_preview_failed">无法打开截图</string>
 </resources>

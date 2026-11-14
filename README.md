@@ -8,6 +8,8 @@ One-tap screenshot utility for the Chinese **OPPO Watch X** (ColorOS Watch, Andr
 
 - 启动即截图，截的是按下表冠前屏幕上的画面
 - 保存为 `Pictures/Screenshots/Screenshot_yyyyMMdd_HHmmss.png`
+- 启动器「截图管理」入口：2×2 相册网格，一屏四张，单击放大，长按删除
+- 表冠快捷启动仍指向透明截图 Activity，不受管理页影响
 - 无障碍悬浮提示「已保存截图」（ColorOS 会拦截后台 Toast，因此使用悬浮层）
 - 无需 root、无需每次授权、无界面闪烁
 
@@ -68,6 +70,8 @@ APK 输出在 `app/build/outputs/apk/debug/app-debug.apk`。
 ```bash
 adb pull /sdcard/Pictures/Screenshots
 ```
+
+也可以在手表启动器打开「截图管理」：上下滑动浏览，单击放大，长按删除。
 
 ## 调整
 
